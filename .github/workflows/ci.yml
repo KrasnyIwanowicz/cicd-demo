@@ -1,0 +1,70 @@
+# CI: uruchamiane przy każdym pushu na main, przy każdym PR i ręcznie.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Zasada najmniejszych uprawnień: GITHUB_TOKEN może tylko czytać repo.
+permissions:
+  contents: read
+
+# Nowy push na tę samą gałąź anuluje poprzedni, niedokończony przebieg.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: make venv
+      - run: make lint
+
+  test:
+    needs: lint            # fail fast: testy dopiero po przejściu lintera
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: make venv
+      - run: make test
+      - name: Raport JUnit jako artefakt
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-py${{ matrix.python-version }}
+          path: reports/junit.xml
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Budowa obrazu
+        run: docker build -t logstat:${{ github.sha }} .
+      - name: Smoke test obrazu
+        # logstat zwraca kod 1, gdy znajdzie podejrzane IP, dlatego "|| true"
+        # i sprawdzamy treść wyniku, a nie kod wyjścia
+        run: |
+          docker run --rm -v "$PWD/sample:/data:ro" logstat:${{ github.sha }} \
+            /data/auth.log -t 3 --json > result.json || true
+          cat result.json
+          grep -q '"203.0.113.7"' result.json

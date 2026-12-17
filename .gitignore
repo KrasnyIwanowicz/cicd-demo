@@ -1,0 +1,9 @@
+.venv/
+dist/
+reports/
+.coverage
+.pytest_cache/
+__pycache__/
+*.egg-info/
+jenkins/.env
+build/

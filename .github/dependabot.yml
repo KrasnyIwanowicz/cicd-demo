@@ -1,0 +1,11 @@
+# Dependabot co tydzień proponuje PR z nowymi wersjami akcji i pakietów pip.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
