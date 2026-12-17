@@ -47,5 +47,5 @@ def suspicious(counts: Counter[str], threshold: int) -> list[tuple[str, int]]:
     """Adresy z liczbą nieudanych prób >= threshold, malejąco."""
     if threshold < 1:
         raise ValueError("threshold musi być >= 1")
-    hits = [(ip, n) for ip, n in counts.items() if n >= threshold]
+    hits = [(ip, n) for ip, n in counts.items() if n > threshold]
     return sorted(hits, key=lambda item: (-item[1], item[0]))
