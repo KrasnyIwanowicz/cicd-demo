@@ -26,5 +26,6 @@ sudo .venv/bin/logstat /var/log/auth.log   # na prawdziwym systemie (Debian/Ubun
 | `.github/dependabot.yml` | cotygodniowe PR z aktualizacjami akcji i pakietów |
 | `Jenkinsfile` | Declarative Pipeline: równoległe Lint/Test, artefakt, deploy z ręczną akceptacją |
 | `jenkins/` | Jenkins LTS w Dockerze, skonfigurowany kodem (JCasC + Job DSL) |
+| `.gitattributes` | końcówki linii LF także po klonie na Windowsie |
 | `Dockerfile` | wieloetapowy obraz, użytkownik bez roota |
 | `DEMO.md` | scenariusz prezentacji krok po kroku |

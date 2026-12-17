@@ -1,0 +1,4 @@
+# Końcówki linii LF w repo, także po klonie na Windowsie (skrypty, Makefile, Jenkinsfile)
+* text=auto eol=lf
+*.jpg binary
+*.png binary

@@ -5,3 +5,4 @@ job-dsl
 junit
 timestamper
 pipeline-stage-view
+pipeline-graph-view
